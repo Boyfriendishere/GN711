@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- 給主播用的工具：不讓搜尋引擎收錄，避免一般觀眾反算主播收益（防君子不防小人） -->
+    <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#140610">
     <title>主播收益計算</title>
     <meta name="description" content="直播主播收益試算工具，計算魅力值對應實領金額">
@@ -518,6 +520,122 @@
             *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;}
             .res-num,.res-num.ag{animation:none;background-position:30% 0;}
         }
+        /* ═══════════ 中二格鬥主題（2026-11-30，與 GN000 同一套設計語言、配色不同）═══════════
+           官方簽約＝Solar 赤金、經紀公司（body.agm）＝Arcane 紫；墨線粗框、斜切、硬陰影、網點＋速度線。
+           整段覆寫上方樣式，刪掉這段就回到酒紅舞台版。不用毛玻璃與大面積模糊光暈，舊手機省效能。
+           墨線色叫 --edge：原本的 --ink 是「暖色漸層上的文字色」，不能拿來當墨線。 */
+        :root {
+            --edge: #05060c; --bg: #10070b; --panel: #1c0f16; --panel-2: #140a10;
+            --hot: #ff4a2e; --hot-2: #ffbe2e; --glow: 255,74,46;
+            --rose: #ff3d6a; --amber: #ffbe2e; --grad: linear-gradient(180deg, #ffd25c, #ff5a3c); --ink: #1a0508;
+            --plat: #c3a6ff; --plat-dim: rgba(160,110,255,0.12); --plat-b: rgba(160,110,255,0.55);
+            --grad-ice: linear-gradient(180deg, #e8ddff, #a07bff); --ink-ice: #14082e;
+            --t1: #f8f0f4; --t2: #cdbcc6; --t3: #93808c;
+            --hud: italic 900 1em/1.2 system-ui, 'Noto Sans TC', sans-serif;
+        }
+        body.agm { --bg: #0b0816; --panel: #171030; --panel-2: #100b22; --hot: #9a6bff; --hot-2: #e2d4ff; --glow: 150,100,255; }
+        body {
+            background:
+                radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1.6px) 0 0 / 16px 16px,
+                repeating-linear-gradient(112deg, transparent 0 58px, rgba(var(--glow),0.06) 58px 61px, transparent 61px 150px),
+                radial-gradient(700px 480px at 50% -10%, rgba(var(--glow),0.2), transparent 65%),
+                radial-gradient(800px 600px at 50% 112%, rgba(255,190,46,0.1), transparent 60%),
+                var(--bg);
+        }
+        .aura { display: none; }
+        .card {
+            background: var(--panel); border: 3px solid var(--edge); border-radius: 10px;
+            backdrop-filter: none; -webkit-backdrop-filter: none;
+            box-shadow: 0 0 0 2px rgba(var(--glow),0.55), 10px 10px 0 var(--edge);
+        }
+        header { position: relative; }
+        header::before {
+            content: 'ドドドド'; position: absolute; top: -26px; right: -8px; pointer-events: none;
+            font: italic 900 17px/1 system-ui, sans-serif; letter-spacing: -2px; color: var(--hot-2);
+            -webkit-text-stroke: 1px var(--edge); text-shadow: 2px 2px 0 var(--edge); transform: rotate(-9deg);
+        }
+        /* 標題：黑底斜切標題牌（中文不用斜體／描邊／三段色，筆畫才清楚）；字正、底板斜 */
+        h1 {
+            display: inline-block; position: relative; z-index: 0; margin-top: 6px; padding: 10px 16px 10px 24px;
+            font: 900 clamp(1.55rem, 7.4vw, 2rem)/1.2 'Noto Sans TC', sans-serif; letter-spacing: 6px; text-indent: 0;
+            color: var(--hot-2); background: none; -webkit-text-fill-color: currentColor; -webkit-text-stroke: 0; filter: none; transform: none;
+        }
+        h1::before {
+            content: ''; position: absolute; inset: 0; z-index: -1; background: var(--edge);
+            border-left: 7px solid var(--hot); transform: skewX(-10deg); box-shadow: 6px 6px 0 rgba(var(--glow),0.9);
+        }
+        h1::after, body.agm h1::after { display: none; }
+        .h-sub { margin-top: 14px; }
+        .h-sub { color: var(--hot-2); font-style: italic; }
+
+        /* 標籤：HUD 斜切小牌 */
+        .field-lbl {
+            display: inline-block; font: var(--hud); font-size: 0.74rem; letter-spacing: 1px; color: var(--hot-2);
+            background: var(--edge); padding: 5px 12px 5px 10px; border-left: 4px solid var(--hot); transform: skewX(-10deg);
+        }
+        input[type="number"], input[type="number"].sub-inp, .pty-num, textarea, .cform input[type="text"] {
+            border: 3px solid var(--edge); border-radius: 8px; background: var(--panel-2); color: var(--t1);
+            box-shadow: 0 4px 0 var(--edge), inset 0 0 0 1px rgba(255,255,255,0.07); backdrop-filter: none; -webkit-backdrop-filter: none;
+        }
+        input[type="number"]:focus, input[type="number"].ag-inp:focus, input[type="number"].sub-inp:focus, .pty-num:focus, textarea:focus, .cform input[type="text"]:focus {
+            border-color: var(--hot); background: var(--panel-2); box-shadow: 0 4px 0 var(--edge), 0 0 0 3px rgba(var(--glow),0.35);
+        }
+
+        /* 按鈕：斜切＋墨線＋硬陰影 */
+        .btn-lvl, .btn-add-pty, .btn-add-exp, .btn-send {
+            border: 3px solid var(--edge); border-radius: 6px; box-shadow: 0 4px 0 var(--edge); transform: skewX(-8deg);
+            font-style: italic; font-weight: 900; backdrop-filter: none; -webkit-backdrop-filter: none;
+        }
+        .btn-lvl { background: var(--panel-2); color: var(--t1); }
+        .btn-lvl:active, .btn-add-pty:active, .btn-add-exp:active, .btn-send:active { transform: skewX(-8deg) translateY(3px); box-shadow: 0 1px 0 var(--edge); }
+        .btn-lvl.active { transform: skewX(-8deg) translateY(-2px); box-shadow: 0 0 0 2px var(--hot-2), 0 6px 0 var(--edge); }
+        body.agm .btn-lvl.active { background: var(--grad-ice); color: var(--ink-ice); }
+        .btn-send { border-radius: 6px; letter-spacing: 2px; }
+
+        /* 二選一切換：膠囊改成斜切面板 */
+        .mode-sw { background: var(--panel-2); border: 3px solid var(--edge); border-radius: 8px; box-shadow: 0 4px 0 var(--edge); }
+        .mode-ind { border-radius: 5px; border: 2px solid var(--edge); }
+        .mode-btn { font-style: italic; font-weight: 900; }
+
+        /* 面板類：經紀分潤、稅務選項、身份選項、提示、結果卡 */
+        .ag-box, .tax-opt, .id-opt, .notice, .rev-result {
+            border: 3px solid var(--edge); border-radius: 8px; background: var(--panel-2); box-shadow: 0 4px 0 var(--edge);
+            backdrop-filter: none; -webkit-backdrop-filter: none;
+        }
+        .tax-opt:has(input[name="tx"]:checked), .id-opt:has(input:checked) { border-color: var(--edge); box-shadow: 0 0 0 2px var(--hot), 0 4px 0 var(--edge); background: var(--plat-dim); }
+        .res-panel {
+            border: 3px solid var(--edge); border-radius: 10px; background: var(--panel-2);
+            backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 0 0 2px rgba(var(--glow),0.6), 8px 8px 0 var(--edge);
+        }
+        .res-num { font-style: italic; filter: drop-shadow(3px 3px 0 var(--edge)); }
+        .sticky-net {
+            background: var(--panel); border: 3px solid var(--edge); border-radius: 10px;
+            backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 0 0 2px rgba(var(--glow),0.55), 6px 6px 0 var(--edge);
+        }
+        body.agm .sticky-net { background: var(--panel); }
+        details.privacy, .details { border-radius: 8px; }
+
+        /* 友站連結（GN711 可連 GN000；GN000 不可連回 GN711） */
+        .g-links { margin-top: 34px; }
+        .g-links-title {
+            display: inline-block; margin-bottom: 12px; font: var(--hud); font-size: 0.74rem; letter-spacing: 1px; color: var(--hot-2);
+            background: var(--edge); padding: 5px 12px 5px 10px; border-left: 4px solid var(--hot); transform: skewX(-10deg);
+        }
+        .g-links-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; }
+        .g-link-cell { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 7px; }
+        .g-link-wide { grid-column: span 2; }
+        .g-link {
+            width: 100%; display: flex; align-items: center; justify-content: center; height: 38px; padding: 0 8px; white-space: nowrap;
+            border: 3px solid var(--edge); border-radius: 6px; font: var(--hud); font-size: 0.84rem; letter-spacing: 1px; text-decoration: none;
+            box-shadow: 0 4px 0 var(--edge); transform: skewX(-8deg); transition: transform 0.12s, box-shadow 0.12s;
+        }
+        .g-link:active { transform: skewX(-8deg) translateY(3px); box-shadow: 0 1px 0 var(--edge); }
+        .g-link:focus-visible { outline: 3px solid var(--hot-2); outline-offset: 3px; }
+        .g-gn000 { background: #18c8ff; color: var(--edge); }
+        .g-village { background: #5bc0ff; color: var(--edge); }
+        .g-line { background: #06c755; color: #fff; }
+        .g-link-by { font-size: 0.72rem; font-weight: 700; color: var(--t3); }
+        .g-aura-input { display: block; width: 100%; }
     </style>
 </head>
 <body onload="init()">
@@ -774,6 +892,24 @@
             <button id="sendBtn" class="btn-send" onclick="doSend()">🚀 Send</button>
             <div class="send-status" id="sendStatus"></div>
         </div>
+
+        <nav class="g-links" aria-label="友站連結">
+            <div class="g-links-title">友站連結</div>
+            <div class="g-links-row">
+                <div class="g-link-cell g-link-wide">
+                    <a class="g-link g-gn000" href="https://boyfriendishere.github.io/GN000/" target="_blank" rel="noopener">👑 GN000 貴族計算</a>
+                    <small class="g-link-by">爵位試算＋龍虎鬥／射龍門</small>
+                </div>
+                <div class="g-link-cell">
+                    <a class="g-link g-village" href="https://village-zero.vercel.app/" target="_blank" rel="noopener" title="GN 的 PISCO 製作">🏡 village-zero</a>
+                    <small class="g-link-by">作者：PISCO</small>
+                </div>
+                <div class="g-link-cell">
+                    <a class="g-link g-line" href="https://line.me/ti/g2/BjyE9U1BDN4e-XDbjjLQlHd0NS4imSCfEuNajw" target="_blank" rel="noopener" title="加入 GN紅包群（八方來財），發紅包第一時間通知">🧧 LINE 紅包群</a>
+                    <small class="g-link-by">發紅包第一時間通知</small>
+                </div>
+            </div>
+        </nav>
 
         <div class="note">
             我男朋友來了 | 2026.03.31
@@ -1372,6 +1508,35 @@ function doSend(){
         .then(()=>{ sendMsg('回報已送達 ✅', true); document.getElementById('cName').value=''; document.getElementById('cMsg').value=''; btn.textContent='🚀 好啦我會看的'; btn.disabled=false; },
         ()=>{ sendMsg('傳送失敗，請再試一次', false); btn.textContent='🚀 Send'; btn.disabled=false; });
 }
+</script>
+<script type="module">
+    // Aura Clash 特效（gn-aura.js，MIT）：減少動態或不支援 WebGL2 時不載入，保留原本輸入框
+    const h = document.documentElement;
+    const gl2 = !!document.createElement('canvas').getContext('webgl2');
+    if (gl2 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const el = () => document.body.classList.contains('agm') ? 'arcane' : 'solar'; // 官方＝赤金、經紀＝紫
+        Object.assign(h.dataset, { auraTheme: 'dark', auraElement: el(), auraMotion: 'twos' });
+        await import('./gn-aura.js');
+        AuraClash.muted = true;
+        // 元件樣式表在 adoptedStyleSheets，順序比 <style> 後面，所以覆寫要 !important
+        const fit = (node, css) => { const st = document.createElement('style'); st.textContent = css; node.shadowRoot.append(st); };
+
+        // 魅力值：打字集氣（保留數字鍵盤，計算照舊讀 .value）
+        const old = document.getElementById('charm');
+        const ki = document.createElement('aura-input');
+        ki.id = 'charm'; ki.className = 'g-aura-input';
+        ki.setAttribute('value', old.value); ki.setAttribute('placeholder', '輸入魅力值'); ki.setAttribute('label', '魅力值');
+        ki.addEventListener('input', () => calc());
+        old.replaceWith(ki);
+        const field = ki.shadowRoot.querySelector('input');
+        field.inputMode = 'numeric'; field.setAttribute('pattern', '[0-9]*');
+        field.addEventListener('click', () => field.select());
+        fit(ki, '.stage{min-height:0!important} .ki{width:100%!important;padding:38px 0 4px!important} .line{display:none!important}');
+
+        // 切換官方／經紀時，特效顏色跟著換
+        new MutationObserver(() => { if (AuraClash.element !== el()) AuraClash.setElement(el(), { wave: true }); })
+            .observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    }
 </script>
 </body>
 </html>
