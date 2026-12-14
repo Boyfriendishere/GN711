@@ -639,7 +639,10 @@
 
         /* 留言區：群組聊天（body 原本是單卡置中的橫向 flex，多一張卡要改直排） */
         body { flex-direction: column; align-items: center; justify-content: flex-start; }
-        .chat-card { margin-top: 26px; text-align: left; }
+        .page-tabs { width: 100%; max-width: 464px; margin: 0 0 30px; }
+        body.agm .page-tabs .mode-ind { background: var(--grad-ice); }
+        body.agm .page-tabs .mode-btn.active { color: var(--ink-ice); }
+        .chat-card { text-align: left; }
         .chat-card[hidden] { display: none; }
         @media (max-width: 480px) { .chat-card { padding: 30px 14px 34px; } .chat-title { padding-left: 14px; } } /* 真人驗證框最窄 300px */
         .chat-title { font: var(--hud); font-size: 1.15rem; color: var(--hot-2); text-shadow: 2px 2px 0 var(--edge); margin: 0 0 12px; }
@@ -672,7 +675,6 @@
         .chat-form .btn-send { align-self: stretch; width: auto; margin: 0; padding: 0 20px; font-size: 0.9rem; letter-spacing: 1px; }
         .chat-verify { flex: 1 0 100%; }
         .chat-verify[hidden] { display: none; }
-        .chat-verify p { margin: 0 0 8px; font-size: 0.8rem; font-weight: 700; color: var(--t2); }
         .chat-note { margin: 6px 0 0; font-size: 0.72rem; font-weight: 700; color: var(--t3); }
         .chat-status { margin: 10px 0 0; min-height: 1.2em; font-size: 0.8rem; font-weight: 700; color: #ff8a8a; }
         body.agm .chat-text { background: #2a1f52; }
@@ -687,7 +689,14 @@
     <div class="aura ac-2"></div>
     <div class="aura ac-3"></div>
 
-    <div class="card">
+    <!-- 分頁：一次只顯示一區 -->
+    <div class="mode-sw page-tabs">
+        <span class="mode-ind" id="pageInd"></span>
+        <button class="mode-btn active" id="tabCalc" aria-pressed="true" onclick="setPage(false)">💰 收益計算</button>
+        <button class="mode-btn" id="tabChat" aria-pressed="false" onclick="setPage(true)">💬 留言區</button>
+    </div>
+
+    <div class="card" id="calcCard">
         <header>
             <h1>主播收益計算</h1>
             <div class="h-sub">CHARM → CASH</div>
@@ -959,12 +968,12 @@
     </div>
 
     <!-- 留言區：與 GN000 各自獨立的聊天室 -->
-    <div class="card chat-card" id="chatCard" hidden>
+    <div class="card chat-card" id="chatCard" style="display:none" hidden>
         <h2 class="chat-title">留言區</h2>
         <ul class="chat-list" id="chatList" tabindex="0" aria-label="留言內容"></ul>
         <form class="chat-form" id="chatForm">
             <input type="text" id="chatName" maxlength="12" placeholder="暱稱" aria-label="暱稱" autocomplete="nickname" required>
-            <div class="chat-verify" id="chatVerify" hidden><p>先確認你是真人，每講 10 句會再確認一次</p><div id="chatTurnstile"></div></div>
+            <div class="chat-verify" id="chatVerify" hidden><div id="chatTurnstile"></div></div>
             <input type="text" id="chatText" maxlength="200" placeholder="說點什麼…" aria-label="訊息" autocomplete="off" enterkeyhint="send" required>
             <button type="submit" class="btn-send" id="chatSend">送出</button>
         </form>
@@ -1091,6 +1100,18 @@ function setLvl(l, r){
     lvlRate = r; lvlIdx = l;
     document.querySelectorAll('.btn-lvl').forEach((b,i)=>b.classList.toggle('active', i===l-1));
     calc();
+}
+
+/* ══ 分頁：收益計算／留言區 ══ */
+function setPage(chat){
+    document.getElementById('calcCard').style.display = chat ? 'none' : '';
+    document.getElementById('chatCard').style.display = chat ? '' : 'none';
+    document.getElementById('stickyNet').style.visibility = chat ? 'hidden' : '';
+    document.getElementById('pageInd').style.transform = chat ? 'translateX(calc(100% + 7px))' : '';
+    [['tabCalc', !chat], ['tabChat', chat]].forEach(([id, on]) => {
+        const b = document.getElementById(id);
+        b.classList.toggle('active', on); b.setAttribute('aria-pressed', on);
+    });
 }
 
 /* ══ 模式（滑動膠囊）══ */
@@ -1655,7 +1676,7 @@ function doSend(){
             if(token)turnstile.reset(widget); // 驗證碼只能用一次
             sending=false;btn.disabled=false;
         });
-        new IntersectionObserver(es=>{visible=es[es.length-1].isIntersecting;$('stickyNet').style.visibility=visible?'hidden':'';tick();}).observe(card);
+        new IntersectionObserver(es=>{visible=es[es.length-1].isIntersecting;tick();}).observe(card);
         document.addEventListener('visibilitychange',tick);
     })();
 </script>
